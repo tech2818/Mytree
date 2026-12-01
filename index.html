@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#166534"><title>MyTree</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--green:#166534;--bg:#f3f8f3;--card:#fff;--text:#183322;--muted:#65756a}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--text)}
+header{background:linear-gradient(130deg,#14532d,#22a05a);color:white;padding:22px 18px 26px;border-radius:0 0 24px 24px}
+header h1{margin:0;font-size:27px}header p{margin:5px 0 0;opacity:.9}
+main{max-width:900px;margin:auto;padding:16px}.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:var(--card);padding:16px;border-radius:18px;box-shadow:0 2px 12px #16331b0d;margin-bottom:12px}
+.stat{font-size:26px;font-weight:750;color:var(--green)}.label{color:var(--muted);font-size:13px}
+h2{font-size:18px;margin:4px 0 12px}.button{border:0;background:var(--green);color:white;border-radius:12px;padding:12px 15px;font-weight:650;font-size:15px;cursor:pointer}
+.button.secondary{background:#e3f1e5;color:var(--green)}input,select{width:100%;padding:12px;border:1px solid #d6e2d7;border-radius:11px;font:inherit;margin:5px 0 12px;background:white}
+.tree{display:flex;gap:12px;align-items:center}.treeicon{font-size:34px;background:#e8f5e9;border-radius:14px;padding:12px}.tree small{color:var(--muted)}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}.navbtn{background:white;border:1px solid #dce8dc;color:var(--green);padding:10px 12px;border-radius:12px}
+#trees{display:grid;gap:10px}.empty{color:var(--muted);padding:12px 0}.footer{font-size:12px;color:var(--muted);text-align:center;margin:20px}
+@media(min-width:650px){.row{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>🌱 MyTree</h1><p>Know your trees. Care for your green future.</p></header>
+<main>
+<nav><button class="navbtn" onclick="show('dashboard')">🏠 Dashboard</button><button class="navbtn" onclick="show('mytrees')">🌳 My Trees</button><button class="navbtn" onclick="show('knowledge')">📚 Knowledge</button></nav>
+<section id="dashboard">
+<div class="row">
+<div class="card"><div class="stat" id="total">0</div><div class="label">Trees registered</div></div>
+<div class="card"><div class="stat">—</div><div class="label">Devices connected</div></div>
+<div class="card"><div class="stat">—</div><div class="label">Alerts</div></div>
+<div class="card"><div class="stat">—</div><div class="label">Weather</div></div>
+</div>
+<div class="card"><h2>🌿 Welcome to MyTree</h2><p>Keep tree profiles, care notes and sensor information together. Hardware and live weather integration will be added in the next stages.</p><button class="button" onclick="show('mytrees')">Manage my trees</button></div>
+<div class="card"><h2>Recent trees</h2><div id="recent"></div></div>
+</section>
+<section id="mytrees" hidden>
+<div class="card"><h2>➕ Register a tree</h2>
+<label>Tree name</label><input id="name" placeholder="e.g. My Neem Tree">
+<label>Species</label><input id="species" placeholder="e.g. Neem">
+<label>Location</label><input id="location" placeholder="Village / city">
+<label>Planting date (optional)</label><input id="date" type="date">
+<button class="button" onclick="addTree()">Save tree</button>
+</div><div class="card"><h2>🌳 Your trees</h2><div id="trees"></div></div>
+</section>
+<section id="knowledge" hidden><div class="card"><h2>📚 Tree knowledge</h2><p>Starter guide (expandable library planned):</p>
+<ul><li><b>Neem:</b> generally drought-tolerant once established; prefers sunlight and well-drained soil.</li>
+<li><b>Mango:</b> warm climate, sunny location and well-drained soil.</li>
+<li><b>Banyan:</b> large space needed as it grows; avoid planting close to buildings.</li>
+<li><b>Jamun:</b> likes warm conditions and can tolerate a range of soils.</li></ul>
+<p class="label">Care needs vary by tree age, local climate and soil.</p></div></section>
+<div class="footer">MyTree prototype • Data currently stored on this device only</div>
+</main>
+<script>
+const key='mytree_trees_v1';
+function getTrees(){try{return JSON.parse(localStorage.getItem(key)||'[]')}catch{return []}}
+function save(){localStorage.setItem(key,JSON.stringify(getTrees()))}
+function render(){let ts=getTrees();document.getElementById('total').textContent=ts.length;
+let cards=ts.map((t,i)=>`<div class="card tree"><div class="treeicon">🌳</div><div><b>${esc(t.name)}</b><br><small>${esc(t.species||'Species not specified')} • ${esc(t.location||'Location not specified')}</small>${t.date?'<br><small>Planted: '+esc(t.date)+'</small>':''}</div><button class="button secondary" style="margin-left:auto" onclick="del(${i})">Delete</button></div>`).join('');
+document.getElementById('trees').innerHTML=cards||'<div class="empty">No trees registered yet. Add your first tree above!</div>';
+document.getElementById('recent').innerHTML=ts.slice(-3).reverse().map(t=>`<p>🌳 <b>${esc(t.name)}</b> — ${esc(t.species||'Species not specified')}</p>`).join('')||'<div class="empty">Your trees will appear here.</div>'}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function addTree(){let n=document.getElementById('name').value.trim();if(!n){alert('Please enter a tree name.');return}
+let ts=getTrees();ts.push({name:n,species:document.getElementById('species').value.trim(),location:document.getElementById('location').value.trim(),date:document.getElementById('date').value});localStorage.setItem(key,JSON.stringify(ts));
+['name','species','location','date'].forEach(id=>document.getElementById(id).value='');render();alert('Tree saved!')}
+function del(i){let ts=getTrees();ts.splice(i,1);localStorage.setItem(key,JSON.stringify(ts));render()}
+function show(id){['dashboard','mytrees','knowledge'].forEach(x=>document.getElementById(x).hidden=x!==id)}
+render();if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
