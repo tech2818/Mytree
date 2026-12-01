@@ -1,5 +1,1 @@
-MYTREE STARTER PWA
-Files: index.html, manifest.json, sw.js
-This is an initial UI prototype. Tree profiles save locally in the browser on the device.
-It is not yet connected to Firebase, live weather, or the ESP32.
-To install as a PWA, host it over HTTPS (GitHub Pages is one possible free option), then open the website in a compatible browser and choose Add to Home screen / Install.
+MyTree V2 prototype. Replace existing index.html, manifest.json, sw.js. Features: dashboard, tree profile local storage/photos, simulated sensor readings and chart, species guide, health education, weather placeholder, impact placeholder, JSON export. Live Firebase/weather/ESP32 integrations are not yet included.

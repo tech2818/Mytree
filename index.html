@@ -1,70 +1,30 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#166534"><title>MyTree</title>
-<link rel="manifest" href="manifest.json">
-<style>
-:root{--green:#166534;--bg:#f3f8f3;--card:#fff;--text:#183322;--muted:#65756a}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--text)}
-header{background:linear-gradient(130deg,#14532d,#22a05a);color:white;padding:22px 18px 26px;border-radius:0 0 24px 24px}
-header h1{margin:0;font-size:27px}header p{margin:5px 0 0;opacity:.9}
-main{max-width:900px;margin:auto;padding:16px}.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.card{background:var(--card);padding:16px;border-radius:18px;box-shadow:0 2px 12px #16331b0d;margin-bottom:12px}
-.stat{font-size:26px;font-weight:750;color:var(--green)}.label{color:var(--muted);font-size:13px}
-h2{font-size:18px;margin:4px 0 12px}.button{border:0;background:var(--green);color:white;border-radius:12px;padding:12px 15px;font-weight:650;font-size:15px;cursor:pointer}
-.button.secondary{background:#e3f1e5;color:var(--green)}input,select{width:100%;padding:12px;border:1px solid #d6e2d7;border-radius:11px;font:inherit;margin:5px 0 12px;background:white}
-.tree{display:flex;gap:12px;align-items:center}.treeicon{font-size:34px;background:#e8f5e9;border-radius:14px;padding:12px}.tree small{color:var(--muted)}
-nav{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}.navbtn{background:white;border:1px solid #dce8dc;color:var(--green);padding:10px 12px;border-radius:12px}
-#trees{display:grid;gap:10px}.empty{color:var(--muted);padding:12px 0}.footer{font-size:12px;color:var(--muted);text-align:center;margin:20px}
-@media(min-width:650px){.row{grid-template-columns:repeat(4,1fr)}}
-</style>
-</head>
-<body>
-<header><h1>🌱 MyTree</h1><p>Know your trees. Care for your green future.</p></header>
-<main>
-<nav><button class="navbtn" onclick="show('dashboard')">🏠 Dashboard</button><button class="navbtn" onclick="show('mytrees')">🌳 My Trees</button><button class="navbtn" onclick="show('knowledge')">📚 Knowledge</button></nav>
-<section id="dashboard">
-<div class="row">
-<div class="card"><div class="stat" id="total">0</div><div class="label">Trees registered</div></div>
-<div class="card"><div class="stat">—</div><div class="label">Devices connected</div></div>
-<div class="card"><div class="stat">—</div><div class="label">Alerts</div></div>
-<div class="card"><div class="stat">—</div><div class="label">Weather</div></div>
-</div>
-<div class="card"><h2>🌿 Welcome to MyTree</h2><p>Keep tree profiles, care notes and sensor information together. Hardware and live weather integration will be added in the next stages.</p><button class="button" onclick="show('mytrees')">Manage my trees</button></div>
-<div class="card"><h2>Recent trees</h2><div id="recent"></div></div>
-</section>
-<section id="mytrees" hidden>
-<div class="card"><h2>➕ Register a tree</h2>
-<label>Tree name</label><input id="name" placeholder="e.g. My Neem Tree">
-<label>Species</label><input id="species" placeholder="e.g. Neem">
-<label>Location</label><input id="location" placeholder="Village / city">
-<label>Planting date (optional)</label><input id="date" type="date">
-<button class="button" onclick="addTree()">Save tree</button>
-</div><div class="card"><h2>🌳 Your trees</h2><div id="trees"></div></div>
-</section>
-<section id="knowledge" hidden><div class="card"><h2>📚 Tree knowledge</h2><p>Starter guide (expandable library planned):</p>
-<ul><li><b>Neem:</b> generally drought-tolerant once established; prefers sunlight and well-drained soil.</li>
-<li><b>Mango:</b> warm climate, sunny location and well-drained soil.</li>
-<li><b>Banyan:</b> large space needed as it grows; avoid planting close to buildings.</li>
-<li><b>Jamun:</b> likes warm conditions and can tolerate a range of soils.</li></ul>
-<p class="label">Care needs vary by tree age, local climate and soil.</p></div></section>
-<div class="footer">MyTree prototype • Data currently stored on this device only</div>
-</main>
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#14532d"><title>MyTree</title><link rel="manifest" href="manifest.json"><style>
+*{box-sizing:border-box}body{margin:0;background:#f3f7f3;color:#203329;font-family:system-ui,Arial}header{background:linear-gradient(135deg,#14532d,#27804f);color:white;padding:22px;border-radius:0 0 24px 24px}h1{margin:0}header p{margin:5px 0;color:#e0f2e5}main{max-width:1000px;margin:auto;padding:14px}.nav{display:flex;gap:7px;overflow:auto;margin:8px 0 14px}.nav button{white-space:nowrap;padding:10px;border:1px solid #dce8df;border-radius:12px;background:white;color:#14532d;font-weight:bold}.nav button.sel{background:#14532d;color:white}section{display:none}section.sel{display:block}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.card{background:white;border:1px solid #e2eae3;border-radius:17px;padding:15px;margin-bottom:12px}.muted{color:#6e7e73;font-size:13px}.metric{font-size:26px;font-weight:800;color:#14532d}.badge{display:inline-block;background:#e6f4ea;color:#236540;padding:4px 9px;border-radius:99px;font-size:12px}.btn{background:#14532d;color:white;border:0;padding:11px 14px;border-radius:12px;font-weight:bold}.btn2{background:#e6f4ea;color:#14532d}.btnwarn{background:#fff0df;color:#8a4c17}input,textarea{display:block;width:100%;padding:11px;margin:5px 0 12px;border:1px solid #dbe6dd;border-radius:11px;font:inherit}label{font-size:13px;font-weight:bold}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.reading{background:#f5faf6;border-radius:12px;padding:12px}.reading b{display:block;font-size:20px}.trees{display:flex;gap:12px;align-items:center}.emoji{font-size:27px;background:#e6f4ea;padding:12px;border-radius:14px}.alert{background:#fff7eb;border-left:4px solid #edaa4c;padding:12px;border-radius:10px;margin:10px 0}.chart{display:flex;gap:6px;align-items:end;height:180px;padding:8px}.chart div{flex:1;background:linear-gradient(#68b980,#14532d);border-radius:8px 8px 2px 2px;position:relative}.chart span{position:absolute;top:-20px;font-size:10px}.chart small{position:absolute;bottom:-19px;font-size:10px;color:#65766b}.item{padding:12px;border:1px solid #e3ebe4;border-radius:12px;margin:8px 0}.foot{text-align:center;color:#718078;font-size:12px;padding:20px}@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}}
+</style></head><body><header><h1>🌱 MyTree</h1><p>Smart tree monitoring & environmental intelligence</p></header><main>
+<nav class="nav"><button class="sel" data-p="home">🏠 Overview</button><button data-p="trees">🌳 My Trees</button><button data-p="monitor">📡 Monitor</button><button data-p="weather">🌦 Weather</button><button data-p="library">📚 Tree Library</button><button data-p="health">🩺 Tree Health</button><button data-p="impact">🌍 Impact</button><button data-p="settings">⚙️ Settings</button></nav>
+<section class="sel" id="home"><div class="grid"><div class="card"><div class="muted">Trees registered</div><div class="metric" id="count">0</div></div><div class="card"><div class="muted">Devices assigned</div><div class="metric" id="devices">0</div></div><div class="card"><div class="muted">Alerts</div><div class="metric">0</div><span class="badge">No live alerts</span></div><div class="card"><div class="muted">CO₂ estimate</div><div class="metric">—</div><span class="badge">Pending model</span></div></div><div class="card"><h2>Monitoring snapshot <span class="badge">SIMULATED</span></h2><div class="grid"><div class="reading">💧 Soil moisture<b id="hs">—</b></div><div class="reading">🌡️ Temperature<b id="ht">—</b></div><div class="reading">💦 Humidity<b id="hh">—</b></div><div class="reading">☀️ Light<b id="hl">—</b></div></div><div class="alert">Illustrative demo values only—not actual measurements. Real ESP32 data will replace these later.</div><button class="btn btn2" onclick="go('monitor')">View monitor</button></div><div class="card"><h2>My trees</h2><div id="recent"></div><button class="btn" onclick="go('trees')">+ Register a tree</button></div><div class="card"><h2>Alerts & activity</h2><p class="muted">Alerts will appear after real sensor and weather integrations are configured.</p></div></section>
+<section id="trees"><div class="card"><h2>Register a tree</h2><form id="form"><div class="two"><div><label>Tree name *</label><input id="nm" required placeholder="e.g. Neem near gate"></div><div><label>Species</label><input id="sp" placeholder="e.g. Neem"></div></div><div class="two"><div><label>Location</label><input id="lc" placeholder="Village / city"></div><div><label>Planting date</label><input id="dt" type="date"></div></div><div class="two"><div><label>Photo</label><input id="ph" type="file" accept="image/*"></div><div><label>Device ID</label><input id="dv" placeholder="MYTREE-001"></div></div><label>Notes</label><textarea id="nt" rows="2" placeholder="Observations..."></textarea><button class="btn">Save profile</button></form></div><div class="card"><h2>Tree profiles</h2><div id="list"></div></div></section>
+<section id="monitor"><div class="card"><h2>📡 Sensor dashboard <span class="badge">DEMO</span></h2><p class="muted">Designed for planned ESP32 sensors: capacitive moisture, DHT11, LDR. Data below is simulated.</p><div class="grid"><div class="reading">💧 Moisture<b id="soil">42%</b></div><div class="reading">🌡️ Temp<b id="temp">28.6°C</b></div><div class="reading">💦 Humidity<b id="hum">64%</b></div><div class="reading">☀️ Light<b id="light">680</b></div></div><button class="btn btn2" onclick="demo()">Refresh demo readings</button></div><div class="card"><h2>Sample trend (simulated)</h2><div class="chart" id="chart"></div></div><div class="card"><h2>Device connection</h2><div class="alert">ESP32 is not connected. Wi-Fi, Firebase and live data integration are next.</div></div></section>
+<section id="weather"><div class="card"><h2>🌦 Weather</h2><p class="muted">Weather API not connected yet. No forecast is being fabricated.</p><label>Tree location / town / city</label><input id="wl" placeholder="Location"><button class="btn btn2" onclick="saveLoc()">Save location</button><p id="wmsg" class="muted"></p></div><div class="card"><h2>Planned weather alerts</h2><ul><li>Heavy rain</li><li>Heat and high temperatures</li><li>Strong wind</li><li>Extended dry periods</li><li>Cold conditions when relevant</li></ul><div class="alert">Alerts will be based on forecast data, not generated randomly.</div></div></section>
+<section id="library"><div class="card"><h2>📚 Tree knowledge</h2><input id="q" placeholder="Search species..." oninput="filter()"><div id="libs"></div></div></section>
+<section id="health"><div class="card"><h2>🩺 Tree health guide</h2><p class="muted">Educational information only—not a diagnosis.</p><div id="diseases"></div></div></section>
+<section id="impact"><div class="card"><h2>🌍 Environmental impact</h2><div class="metric" id="impactnum">0 registered trees</div><p>Tree count is the only confirmed metric in this prototype.</p><div class="alert">CO₂, air-pollution interception and other impact estimates need a validated model with assumptions such as species, age, size and local conditions. We will not invent figures.</div></div></section>
+<section id="settings"><div class="card"><h2>⚙️ Settings & integrations</h2><h3>Firebase</h3><p class="muted">Cloud storage and synchronization planned. Current profiles are stored on this browser/device.</p><div class="alert">Firebase security rules must be configured. Never publish private service-account keys.</div><h3>Hardware plan</h3><p>ESP32 • Soil moisture sensor • DHT11 • LDR • OLED display</p><button class="btn btn2" onclick="exportData()">Export profiles (JSON)</button> <button class="btn btnwarn" onclick="clearData()">Clear profiles</button></div></section><div class="foot">MyTree • V2 front-end prototype • local storage</div></main>
 <script>
-const key='mytree_trees_v1';
-function getTrees(){try{return JSON.parse(localStorage.getItem(key)||'[]')}catch{return []}}
-function save(){localStorage.setItem(key,JSON.stringify(getTrees()))}
-function render(){let ts=getTrees();document.getElementById('total').textContent=ts.length;
-let cards=ts.map((t,i)=>`<div class="card tree"><div class="treeicon">🌳</div><div><b>${esc(t.name)}</b><br><small>${esc(t.species||'Species not specified')} • ${esc(t.location||'Location not specified')}</small>${t.date?'<br><small>Planted: '+esc(t.date)+'</small>':''}</div><button class="button secondary" style="margin-left:auto" onclick="del(${i})">Delete</button></div>`).join('');
-document.getElementById('trees').innerHTML=cards||'<div class="empty">No trees registered yet. Add your first tree above!</div>';
-document.getElementById('recent').innerHTML=ts.slice(-3).reverse().map(t=>`<p>🌳 <b>${esc(t.name)}</b> — ${esc(t.species||'Species not specified')}</p>`).join('')||'<div class="empty">Your trees will appear here.</div>'}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function addTree(){let n=document.getElementById('name').value.trim();if(!n){alert('Please enter a tree name.');return}
-let ts=getTrees();ts.push({name:n,species:document.getElementById('species').value.trim(),location:document.getElementById('location').value.trim(),date:document.getElementById('date').value});localStorage.setItem(key,JSON.stringify(ts));
-['name','species','location','date'].forEach(id=>document.getElementById(id).value='');render();alert('Tree saved!')}
-function del(i){let ts=getTrees();ts.splice(i,1);localStorage.setItem(key,JSON.stringify(ts));render()}
-function show(id){['dashboard','mytrees','knowledge'].forEach(x=>document.getElementById(x).hidden=x!==id)}
-render();if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
-</script>
-</body></html>
+const K='mytree_v2';let demoVals={s:42,t:28.6,h:64,l:680};
+const species=[['Neem','Azadirachta indica','Sunny conditions; well-drained soil; established trees tolerate dry periods.'],['Mango','Mangifera indica','Warm climate, sun and well-drained soil.'],['Banyan','Ficus benghalensis','Large spreading tree; plan for extensive space.'],['Peepal','Ficus religiosa','Large tree, warm climates; allow space for roots and canopy.'],['Jamun','Syzygium cumini','Warm conditions and adaptable soils.'],['Guava','Psidium guajava','Sunshine and drainage; steady watering when young.'],['Tamarind','Tamarindus indica','Warm climate, sunlight and space to grow.'],['Teak','Tectona grandis','Tropical conditions and seasonal rainfall.'],['Pomegranate','Punica granatum','Sunny conditions and well-drained soil.'],['Coconut','Cocos nucifera','Tropical, frost-free conditions and moisture.']];
+const ds=[['Yellowing leaves','Possible causes include watering issues, nutrient conditions, natural leaf turnover or other stress. Check soil and seek local advice if widespread.'],['Leaf spots','May be fungal, bacterial, insect-related or environmental. Photograph and seek reliable diagnosis.'],['Wilting','Can relate to dry soil, root issues, heat or other stress. Check moisture and drainage.'],['Powdery coating','Some diseases produce powdery growth; confirm with a local plant expert.'],['Bark damage','May result from mechanical injury or pests; seek advice if severe or spreading.']];
+function data(){try{return JSON.parse(localStorage.getItem(K)||'[]')}catch{return []}}function esc(x){return String(x||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function go(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('sel',s.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('sel',b.dataset.p===id));scrollTo(0,0)}document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.p));
+function photo(file){return new Promise(resolve=>{if(!file)return resolve('');let r=new FileReader;r.onload=()=>{let im=new Image;im.onload=()=>{let c=document.createElement('canvas'),ratio=Math.min(400/im.width,400/im.height);c.width=im.width*ratio;c.height=im.height*ratio;c.getContext('2d').drawImage(im,0,0,c.width,c.height);resolve(c.toDataURL('image/jpeg',.65))};im.src=r.result};r.readAsDataURL(file)})}
+form.onsubmit=async e=>{e.preventDefault();let arr=data();arr.push({id:'MT'+Date.now().toString().slice(-6),name:nm.value,species:sp.value,location:lc.value,date:dt.value,device:dv.value,notes:nt.value,photo:await photo(ph.files[0])});localStorage.setItem(K,JSON.stringify(arr));e.target.reset();render();alert('Saved locally on this device')};
+function remove(id){localStorage.setItem(K,JSON.stringify(data().filter(x=>x.id!==id)));render()}
+function card(t){return `<div class="item trees"><div class="emoji">🌳</div><div style="flex:1"><b>${esc(t.name)}</b><div class="muted">${esc(t.species||'Species not set')} • ${esc(t.location||'Location not set')}</div>${t.date?'<small>Planted: '+esc(t.date)+'</small>':''}<br><span class="badge">${esc(t.id)}</span>${t.device?'<span class="badge">'+esc(t.device)+'</span>':''}</div><button class="btn btnwarn" onclick="remove('${t.id}')">Delete</button></div>${t.photo?'<img style="max-width:100%;border-radius:12px" src="'+t.photo+'">':''}${t.notes?'<p class="muted">'+esc(t.notes)+'</p>':''}`}
+function render(){let a=data();count.textContent=a.length;devices.textContent=a.filter(x=>x.device).length;impactnum.textContent=a.length+' registered trees';list.innerHTML=a.map(card).join('')||'<p class="muted">No trees registered yet.</p>';recent.innerHTML=a.slice(-3).reverse().map(card).join('')||'<p class="muted">Your trees will appear here.</p>'}
+function demo(){demoVals.s=Math.max(15,Math.min(85,demoVals.s+Math.round(Math.random()*8-4)));demoVals.t=+(demoVals.t+(Math.random()-.5)).toFixed(1);demoVals.h=Math.max(35,Math.min(90,demoVals.h+Math.round(Math.random()*6-3)));demoVals.l=Math.max(100,Math.min(1000,demoVals.l+Math.round(Math.random()*100-50)));drawDemo()}
+function drawDemo(){soil.textContent=demoVals.s+'%';temp.textContent=demoVals.t+'°C';hum.textContent=demoVals.h+'%';light.textContent=demoVals.l+' (demo)';hs.textContent=demoVals.s+'%';ht.textContent=demoVals.t+'°C';hh.textContent=demoVals.h+'%';hl.textContent=demoVals.l+' (demo)';chart.innerHTML=[35,44,39,53,47,demoVals.s].map((v,i)=>`<div style="height:${v*2}px"><span>${v}</span><small>${['6h','5h','4h','3h','2h','now'][i]}</small></div>`).join('')}
+function filter(){let query=q.value.toLowerCase();libs.innerHTML=species.filter(x=>x.join(' ').toLowerCase().includes(query)).map(x=>`<div class="item"><b>${esc(x[0])}</b><div class="muted"><i>${esc(x[1])}</i></div><p>${esc(x[2])}</p></div>`).join('')}
+diseases.innerHTML=ds.map(x=>`<div class="item"><b>${esc(x[0])}</b><p>${esc(x[1])}</p></div>`).join('');
+function saveLoc(){localStorage.setItem('mytree_loc',wl.value);wmsg.textContent='Saved: '+wl.value+' (forecast integration pending)'}function exportData(){let b=new Blob([JSON.stringify(data(),null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='mytree-profiles.json';a.click()}function clearData(){if(confirm('Delete all saved tree profiles?')){localStorage.removeItem(K);render()}}
+render();drawDemo();filter();if(localStorage.getItem('mytree_loc')){wl.value=localStorage.getItem('mytree_loc');wmsg.textContent='Saved: '+wl.value}if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
