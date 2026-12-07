@@ -16,6 +16,7 @@
 #include <DHT.h>
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
+#include <time.h>
 
 const char* WIFI_SSID = "YOUR_WIFI_NAME";
 const char* WIFI_PASSWORD = "YOUR_WIFI_PASSWORD";
@@ -36,7 +37,8 @@ const char* DEVICE_ID = "esp32_01"; // Must exactly match the ID entered in MyTr
 DHT dht(DHTPIN, DHTTYPE);
 Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
 String idToken = "";
-unsigned long tokenAt = 0, lastUpload = 0;
+unsigned long tokenAt = 0, lastUpload = 0, lastNtpAttempt = 0;
+bool clockSynced = false;
 const unsigned long UPLOAD_INTERVAL = 30000; // One history point every 30 seconds.
 
 bool getAnonymousToken() {
@@ -90,6 +92,27 @@ bool uploadReading(float t, float h, int soilRaw, float soilPct, int light, unsi
   return latestCode == 200 && historyCode == 200;
 }
 
+bool syncClockWithNTP() {
+  configTime(0, 0, "pool.ntp.org", "time.google.com");
+  Serial.print("Synchronizing time");
+  time_t now = time(nullptr);
+  unsigned long started = millis();
+  while (now < 1700000000 && millis() - started < 20000UL) {
+    delay(500);
+    Serial.print(".");
+    now = time(nullptr);
+  }
+  clockSynced = (now >= 1700000000);
+  Serial.println();
+  if (clockSynced) {
+    Serial.print("Time synchronized (UTC epoch): ");
+    Serial.println((unsigned long)now);
+  } else {
+    Serial.println("NTP time sync failed; timestamp will be 0 until synchronized.");
+  }
+  return clockSynced;
+}
+
 void setup() {
   Serial.begin(115200);
   Wire.begin(21, 22);
@@ -106,6 +129,8 @@ void setup() {
   if (WiFi.status() == WL_CONNECTED) {
     Serial.print("Wi-Fi connected: "); Serial.println(WiFi.localIP());
     getAnonymousToken();
+    lastNtpAttempt = millis();
+    syncClockWithNTP();
   } else Serial.println("Wi-Fi not connected; sensor display continues.");
 }
 
@@ -128,10 +153,16 @@ void loop() {
   display.print("WiFi: "); display.println(WiFi.status()==WL_CONNECTED?"Connected":"Offline");
   display.display();
 
+  if (WiFi.status() == WL_CONNECTED && !clockSynced && millis() - lastNtpAttempt >= 300000UL) {
+    lastNtpAttempt = millis();
+    syncClockWithNTP();
+  }
+
   if (millis() - lastUpload >= UPLOAD_INTERVAL) {
     lastUpload = millis();
-    // millis()/1000 is uptime, not wall-clock time. Set NTP time for real dates in a later calibration step.
-    unsigned long stamp = millis()/1000;
+    time_t now = time(nullptr);
+    unsigned long stamp = (now >= 1700000000) ? (unsigned long)now : 0UL;
+    if (stamp == 0) clockSynced = false;
     if (WiFi.status() == WL_CONNECTED) uploadReading(temperature, humidity, soilRaw, soilPct, lightRaw, stamp);
   }
   delay(2000);

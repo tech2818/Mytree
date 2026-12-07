@@ -1,37 +1,35 @@
-MYTREE - FINAL DEMO PACKAGE (V7 BASE)
+MYTREE V8 — CORRECTED DEMO PACKAGE
 
 CONTENTS
-- index.html: V7 web app with email/password sign-in, tree-device selection,
-  monitor lock unless a registered tree has a device ID, and Firebase graphs.
-- ESP32_MyTree_Final_Demo.ino: matching ESP32 demo firmware for your existing
-  sensor wiring. It writes latest data and timestamped history to:
-  devices/{DEVICE_ID}/latest and devices/{DEVICE_ID}/history
-- firebase-rules-demo.json: the current starter rules format, for demo only.
+- index.html: MyTree web app with email/password sign-in, tree-device selection,
+  per-tree live monitor, history graphs and a provisional environmental estimate.
+- ESP32_MyTree_Final_Demo.ino: ESP32 firmware for the current DHT11, soil, LDR
+  and OLED wiring. It writes to devices/{DEVICE_ID}/latest and /history.
+- firebase-rules-demo.json: demo-only rules.
 
-BEFORE USE
-1. In Firebase Console > Authentication > Sign-in method, enable Email/Password.
-2. Open the website and create/sign in to your account. Use the same email you
-   own, but do not place passwords in HTML, GitHub, sketches or this README.
-3. In Firebase Realtime Database, apply the demo rules only for a supervised
-   school demonstration. These rules allow any authenticated user to read/write
-   all data. They are NOT production-secure and do not enforce per-tree ownership.
-4. In ArduinoDroid, open the .ino file and install/select:
-   DHT sensor library, Adafruit GFX, Adafruit SSD1306, ArduinoJson.
-5. Fill WIFI_SSID, WIFI_PASSWORD, FIREBASE_API_KEY and DEVICE_ID in the sketch.
-   Use the Firebase Web API key from the existing project's web config.
-6. Register a tree in MyTree and enter exactly the same DEVICE_ID, e.g. esp32_01.
-   Then open Monitor and select that tree.
-7. Upload firmware. Latest values update every 30 seconds and history graphs
-   collect one sample every 30 seconds. The first graph needs multiple samples.
+SETUP
+1. In Firebase Authentication, enable Email/Password sign-in.
+2. In the website, create/sign in to your account. Never put passwords in source files.
+3. In ArduinoDroid, install DHT sensor library, Adafruit GFX, Adafruit SSD1306
+   and ArduinoJson (ArduinoJson 7 is expected by this sketch).
+4. Set Wi-Fi name/password, Firebase Web API key and DEVICE_ID in the sketch.
+5. Register a tree on the website and assign exactly the same device ID, e.g. esp32_01.
+6. Upload the sketch. It attempts NTP time sync after Wi-Fi connects. If time sync
+   fails, timestamp is 0 and the website says time is not synchronized. It retries
+   every five minutes while connected.
+7. Check Serial Monitor at 115200 baud for Firebase latest/history HTTP status codes.
+   Graphs need multiple successful history uploads before they show a useful line.
+8. Deploy index.html and the existing web-app support files to the GitHub Pages root.
 
-IMPORTANT LIMITATIONS
-- The firmware's timestamp currently uses device uptime (seconds since boot),
-  not calendar time. Graphs still order readings, but labels are not real dates.
-- Soil moisture % remains provisional until calibrated in representative soil.
-- The Monitor lock is a user-interface gate. The current broad Firebase rules
-  do not provide secure server-side authorization. Do not use for public launch.
-- Email/password login must be enabled in Firebase before sign-in works.
-- This package has not been tested on your physical board or deployed to your
-  GitHub Pages site from this environment. Test the sketch and website before
-  presenting it as fully operational.
-- The dummy password previously shared is intentionally not embedded or reused.
+IMPORTANT
+- This package has been corrected by source inspection, but has NOT been compiled
+  with your exact ArduinoDroid board/core/library versions or tested on your ESP32.
+  Keep your known-working sketch as a backup and test this one before relying on it.
+- NTP uses UTC epoch time; the browser displays it in the viewer's local timezone.
+- The tree score is a generic environmental indicator, not a biological diagnosis.
+  It uses temperature, humidity and soil moisture only; thresholds are not species-specific.
+- Soil percentage depends on calibration.
+- The current Firebase demo rules allow broad authenticated access. They are NOT safe
+  for public launch. Use per-user database rules and a secure device-write design.
+- The monitor lock is a UI feature, not server-side authorization.
+- Map layers are illustrative, farmer helper is rule-based, and CO2/O2 are not measured.
