@@ -39,6 +39,7 @@ Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
 String idToken = "";
 unsigned long tokenAt = 0, lastUpload = 0, lastNtpAttempt = 0;
 bool clockSynced = false;
+const time_t VALID_EPOCH_MIN = 1700000000; // Rejects unset clocks (e.g. 1970).
 const unsigned long UPLOAD_INTERVAL = 30000; // One history point every 30 seconds.
 
 bool getAnonymousToken() {
@@ -93,22 +94,26 @@ bool uploadReading(float t, float h, int soilRaw, float soilPct, int light, unsi
 }
 
 bool syncClockWithNTP() {
-  configTime(0, 0, "pool.ntp.org", "time.google.com");
-  Serial.print("Synchronizing time");
+  // NTP sets the ESP32 system clock. Store UTC epoch seconds in Firebase;
+  // the website/browser converts this to the viewer's local timezone.
+  configTime(0, 0, "pool.ntp.org", "time.google.com", "time.cloudflare.com");
+  Serial.println("Requesting network time (NTP)...");
+
+  const unsigned long started = millis();
   time_t now = time(nullptr);
-  unsigned long started = millis();
-  while (now < 1700000000 && millis() - started < 20000UL) {
+  while (now < VALID_EPOCH_MIN && millis() - started < 25000UL) {
     delay(500);
-    Serial.print(".");
     now = time(nullptr);
+    Serial.print(".");
   }
-  clockSynced = (now >= 1700000000);
   Serial.println();
+
+  clockSynced = (now >= VALID_EPOCH_MIN);
   if (clockSynced) {
-    Serial.print("Time synchronized (UTC epoch): ");
+    Serial.print("NTP synchronized. Unix timestamp: ");
     Serial.println((unsigned long)now);
   } else {
-    Serial.println("NTP time sync failed; timestamp will be 0 until synchronized.");
+    Serial.println("NTP not available yet. Timestamp will remain 0; retrying in 5 minutes.");
   }
   return clockSynced;
 }
@@ -161,7 +166,7 @@ void loop() {
   if (millis() - lastUpload >= UPLOAD_INTERVAL) {
     lastUpload = millis();
     time_t now = time(nullptr);
-    unsigned long stamp = (now >= 1700000000) ? (unsigned long)now : 0UL;
+    unsigned long stamp = (now >= VALID_EPOCH_MIN) ? (unsigned long)now : 0UL;
     if (stamp == 0) clockSynced = false;
     if (WiFi.status() == WL_CONNECTED) uploadReading(temperature, humidity, soilRaw, soilPct, lightRaw, stamp);
   }

@@ -14,12 +14,13 @@ SETUP
    and ArduinoJson (ArduinoJson 7 is expected by this sketch).
 4. Set Wi-Fi name/password, Firebase Web API key and DEVICE_ID in the sketch.
 5. Register a tree on the website and assign exactly the same device ID, e.g. esp32_01.
-6. Upload the sketch. It attempts NTP time sync after Wi-Fi connects. If time sync
+6. Before uploading, copy your existing working Wi-Fi credentials, Firebase Web API key, and your already-calibrated DRY_VALUE/WET_VALUE numbers into this sketch. Do not change soil calibration while fixing the clock. Keep the old sketch as a backup.
+7. Upload the sketch. It requests NTP time sync after Wi-Fi connects (using three time servers). If time sync
    fails, timestamp is 0 and the website says time is not synchronized. It retries
    every five minutes while connected.
-7. Check Serial Monitor at 115200 baud for Firebase latest/history HTTP status codes.
+8. Check Serial Monitor at 115200 baud for Firebase latest/history HTTP status codes.
    Graphs need multiple successful history uploads before they show a useful line.
-8. Deploy index.html and the existing web-app support files to the GitHub Pages root.
+9. Deploy index.html and the existing web-app support files to the GitHub Pages root.
 
 IMPORTANT
 - This package has been corrected by source inspection, but has NOT been compiled
